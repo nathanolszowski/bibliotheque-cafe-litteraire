@@ -13,6 +13,16 @@ const MONTHS_ORDER = [
 const MONTHS_SHORT = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 const MAX_RESULTS = 40;
 
+// Messages affichés pour les mois sans bilan ({mois} est remplacé par le mois et l'année)
+const MOUSE_MESSAGES = [
+  "Des souris ont rongé les pages de {mois}. Elles ont trouvé l'intrigue délicieuse.",
+  "Il ne reste que des miettes : la souris bibliothécaire a dévoré {mois} jusqu'à la dernière virgule.",
+  "Les souris ont tenu leur propre café littéraire avec les pages de {mois}. Compte rendu : « croustillant ».",
+  "Page introuvable. Une souris, interrogée, nie les faits la bouche pleine de {mois}.",
+  "Les pages de {mois} ont été grignotées. Le coupable a laissé un avis : 5 fromages sur 5."
+];
+let lastMessage = -1;
+
 const $ = id => document.getElementById(id);
 
 // Comparaison sans casse ni accents : "camus" trouve "Camus", "emile" trouve "Émile"
@@ -84,7 +94,10 @@ function renderBookcase() {
 
   $('bookcase').innerHTML = years.map(year => {
     const yearSessions = visible.filter(s => s.year === year);
-    const spines = yearSessions.map(session => {
+    // Une place par mois : les mois sans bilan reçoivent un livre poussiéreux
+    const spines = MONTHS_ORDER.map((month, monthIndex) => {
+      const session = yearSessions.find(s => s.month === month);
+      if (!session) return dustySpine(month, monthIndex, year, query);
       const index = sessions.indexOf(session);
       const color = SPINE_COLORS[index % SPINE_COLORS.length];
       const height = 185 + ((session.books.length * 7) % 32);
@@ -94,7 +107,7 @@ function renderBookcase() {
       return `
         <button type="button" class="book-spine ${state}" style="background-color:${color}; height:${height}px;"
           data-index="${index}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
-          <span class="spine-month">${MONTHS_SHORT[MONTHS_ORDER.indexOf(session.month)]}</span>
+          <span class="spine-month">${MONTHS_SHORT[monthIndex]}</span>
           <span class="spine-theme">${escapeHtml(session.short)}</span>
           <span class="spine-badge">${count}</span>
         </button>`;
@@ -109,6 +122,27 @@ function renderBookcase() {
   }).join('');
 
   renderResults(query, visible);
+}
+
+function dustySpine(month, monthIndex, year, query) {
+  const height = 172 + ((monthIndex * 11 + year) % 30);
+  const label = `${month} ${year} : pages disparues`;
+  return `
+    <button type="button" class="book-spine dusty${query ? ' dimmed' : ''}" style="height:${height}px;"
+      data-missing="${month} ${year}" title="${label}" aria-label="${label}">
+      <span class="spine-month">${MONTHS_SHORT[monthIndex]}</span>
+      <span class="spine-theme">? ? ?</span>
+      <span class="spine-badge">0</span>
+    </button>`;
+}
+
+function showMouseMessage(period) {
+  // Jamais deux fois de suite le même message
+  let next = Math.floor(Math.random() * (MOUSE_MESSAGES.length - 1));
+  if (next >= lastMessage && lastMessage >= 0) next += 1;
+  lastMessage = next;
+  $('mouseText').textContent = MOUSE_MESSAGES[next].replace('{mois}', period.toLowerCase());
+  $('mouseDialog').showModal();
 }
 
 function renderResults(query, visible) {
@@ -238,6 +272,15 @@ function closeSession() {
   history.pushState(null, '', location.pathname + location.search);
   syncWithHash();
 }
+
+$('bookcase').addEventListener('click', e => {
+  const dusty = e.target.closest('[data-missing]');
+  if (dusty) showMouseMessage(dusty.dataset.missing);
+});
+// Un clic sur le fond referme le message
+$('mouseDialog').addEventListener('click', e => {
+  if (e.target === $('mouseDialog')) $('mouseDialog').close();
+});
 
 for (const id of ['bookcase', 'searchResults']) {
   $(id).addEventListener('click', e => {

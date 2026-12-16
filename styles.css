@@ -594,3 +594,47 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Mois sans bilan : reliure fanée, poussière et toile d'araignée */
+.book-spine.dusty {
+  background-color: #877c6d;
+  background-image:
+    radial-gradient(rgba(240, 232, 215, 0.55) 0.7px, transparent 1.2px),
+    radial-gradient(rgba(240, 232, 215, 0.35) 1px, transparent 1.6px),
+    linear-gradient(180deg, rgba(222, 213, 195, 0.6) 0%, transparent 28%);
+  background-size: 9px 11px, 17px 13px, 100% 100%;
+  background-position: 0 0, 5px 4px, 0 0;
+  filter: saturate(0.6);
+  overflow: hidden;
+}
+.book-spine.dusty:hover { filter: saturate(0.6) brightness(1.1); }
+.book-spine.dusty.dimmed { filter: grayscale(0.8); }
+.book-spine.dusty > span { opacity: 0.65; }
+/* La toile dans le coin supérieur droit */
+.book-spine.dusty > .spine-month::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  background:
+    repeating-radial-gradient(circle at 100% 0, transparent 0 6px, rgba(255, 255, 255, 0.7) 6px 7px),
+    linear-gradient(45deg, transparent 49%, rgba(255, 255, 255, 0.7) 50%, transparent 51%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+
+.mouse-dialog {
+  margin: auto;
+  width: min(380px, calc(100% - 2rem));
+  padding: 1.8rem 1.6rem;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  border: 6px solid var(--wood-mid);
+  border-radius: 14px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+.mouse-dialog::backdrop { background: rgba(24, 15, 9, 0.72); }
+.mouse { font-size: 3.2rem; }
+.mouse-dialog p { font-family: Georgia, serif; font-size: 1.1rem; line-height: 1.5; margin: 0.8rem 0 1.3rem; }
