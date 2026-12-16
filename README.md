@@ -24,7 +24,7 @@ Ajouter une entrée à la liste de `data.js`, puis pousser sur `main` :
 },
 ```
 
-Les mois sans entrée affichent un livre poussiéreux, et août un cahier de vacances.
+Les mois sans entrée affichent un livre grignoté par les souris, et août un cahier de vacances.
 
 ## Pages et temps de lecture
 

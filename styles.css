@@ -487,6 +487,20 @@ textarea:focus {
   color: var(--ink);
 }
 
+.kind-tag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 0.25rem;
+  font-family: system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.kind-tag.bd { background: #2a3cc4; color: #fff; }
+.kind-tag.manga { background: #c4234f; color: #fff; }
+
 .fav-tag {
   font-size: 0.72rem;
   font-weight: 700;
@@ -582,7 +596,7 @@ button.book-spine { border: none; font-family: inherit; flex-shrink: 0; }
 .book-item a:hover { color: var(--accent); }
 .book-item.found { border-left-color: var(--gold); background: #fdf0cc; }
 .book-list { margin-bottom: 1.2rem; }
-.extra summary {
+.extra > summary {
   cursor: pointer;
   font-family: Georgia, serif;
   font-size: 1.05rem;
@@ -591,7 +605,7 @@ button.book-spine { border: none; font-family: inherit; flex-shrink: 0; }
   border-bottom: 2px solid var(--gold);
   margin-bottom: 1rem;
 }
-.extra summary span { color: var(--ink-muted); font-size: 0.9rem; }
+.extra > summary span { color: var(--ink-muted); font-size: 0.9rem; }
 .extra .book-item { border-left-color: #b9a78d; }
 .extra .book-item.found { border-left-color: var(--gold); }
 .counter { font-size: 0.88rem; opacity: 0.85; }
@@ -621,32 +635,20 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
   * { animation: none !important; transition: none !important; }
 }
 
-/* Mois sans bilan : reliure fanée, poussière et toile d'araignée */
-.book-spine.dusty {
-  background-color: #665c50;
-  background-image:
-    radial-gradient(rgba(240, 232, 215, 0.55) 0.7px, transparent 1.2px),
-    radial-gradient(rgba(240, 232, 215, 0.35) 1px, transparent 1.6px),
-    linear-gradient(180deg, rgba(222, 213, 195, 0.6) 0%, transparent 28%);
-  background-size: 9px 11px, 17px 13px, 100% 100%;
-  background-position: 0 0, 5px 4px, 0 0;
-  filter: saturate(0.6);
-  overflow: hidden;
-}
-.book-spine.dusty:hover { filter: saturate(0.6) brightness(1.1); }
-.book-spine.dusty.dimmed { filter: grayscale(1) brightness(0.8); }
-/* La toile dans le coin supérieur droit */
+/* Mois sans bilan : les souris ont mordu dans la reliure */
+.book-spine.dusty { background-color: var(--paper); overflow: hidden; }
+.book-spine.dusty.dimmed { opacity: 0.45; }
+/* Trois morsures, de la couleur du meuble, cernées d'encre */
+.book-spine.dusty::before,
+.book-spine.dusty::after,
 .book-spine.dusty > .spine-month::after {
   content: "";
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 30px;
-  height: 30px;
-  background:
-    repeating-radial-gradient(circle at 100% 0, transparent 0 6px, rgba(255, 255, 255, 0.7) 6px 7px),
-    linear-gradient(45deg, transparent 49%, rgba(255, 255, 255, 0.7) 50%, transparent 51%);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--ink);
 }
 
 .mouse-dialog {
@@ -752,11 +754,14 @@ input[type="search"]:focus, select:focus { outline: 4px solid #2337c6; outline-o
 button.book-spine { border: 3px solid var(--ink); }
 .book-spine::before, .book-spine::after { left: 0; right: 0; height: 6px; background: var(--ink); }
 .book-spine:not(.dusty):not(.holiday) { background-color: #ff8fb1; }
-.book-spine:not(.dusty):not(.holiday):nth-child(5n+2) { background-color: #fffdf6; }
+.book-spine:not(.dusty):not(.holiday):nth-child(5n+2) { background-color: #8fd0ff; }
 .book-spine:not(.dusty):not(.holiday):nth-child(5n+3) { background-color: #ff7a33; }
 .book-spine:not(.dusty):not(.holiday):nth-child(5n+4) { background-color: #38c99b; }
 .book-spine:not(.dusty):not(.holiday):nth-child(5n) { background-color: #ffd429; }
-.book-spine.dusty { color: #fff; }
+.book-spine.dusty { color: var(--ink); }
+.book-spine.dusty::before { inset: -13px -9px auto auto; height: 26px; }
+.book-spine.dusty::after { inset: 36px -17px auto auto; height: 26px; }
+.book-spine.dusty > .spine-month::after { inset: auto auto 44px -18px; }
 .spine-theme { font-family: inherit; font-weight: 800; font-size: 0.98rem; text-shadow: none; }
 .spine-badge { background: var(--ink); color: #fff; border: 0; }
 .book-spine.highlighted { box-shadow: 0 0 0 5px #fff; }
@@ -767,7 +772,7 @@ button.book-spine { border: 3px solid var(--ink); }
 .book-pages { border-radius: 0; }
 .page-left { background: #ffd429; border-right: 3px solid var(--ink); }
 .page-right { background: #fffdf6; }
-.session-title, .page-right h3, .book-item-title, .extra summary { font-family: inherit; font-weight: 800; }
+.session-title, .page-right h3, .book-item-title, .extra > summary { font-family: inherit; font-weight: 800; }
 .session-title { font-size: 2.3rem; line-height: 1.02; letter-spacing: -0.02em; }
 .book-item { border: 2px solid var(--ink); border-radius: 0; }
 .book-item.found, .extra .book-item.found { background: #ffe1ea; }
@@ -783,3 +788,11 @@ button.book-spine { border: 3px solid var(--ink); }
   .books-row { background: repeating-linear-gradient(transparent 0 220px, #ff5d8f 220px 232px); }
 }
 .spine-month { margin-top: 13px; }
+
+/* Les titres longs tiennent en entier sur le dos */
+.book-spine .spine-theme { font-size: 0.86rem; max-height: 140px; }
+
+/* Grand écran : les douze mois tiennent toujours, et le livre soulevé ne doit pas créer de barre de défilement */
+@media (min-width: 921px) {
+  .books-row { overflow: visible; }
+}

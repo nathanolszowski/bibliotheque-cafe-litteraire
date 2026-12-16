@@ -10,6 +10,17 @@ const MAX_RESULTS = 40;
 // Une BD ou un manga se lit à peu près deux fois plus vite.
 const PAGES_PER_HOUR = { text: 50, comic: 100 };
 
+// Une comparaison différente par année, à partir de 2023 (durées moyennes en heures)
+const EQUIVALENTS = [
+  { hours: 8, one: 'nuit de sommeil', many: 'nuits de sommeil' },
+  { hours: 14, one: 'vol Paris–Tokyo', many: 'vols Paris–Tokyo' },
+  { hours: 4.5, one: 'marathon couru', many: 'marathons courus' },
+  { hours: 2, one: 'film', many: 'films' },
+  { hours: 3, one: 'partie de pétanque', many: 'parties de pétanque' },
+  { hours: 3, one: 'trajet Paris–Marseille en TGV', many: 'trajets Paris–Marseille en TGV' }
+];
+const FIRST_YEAR = 2023;
+
 // Messages affichés pour les mois sans bilan ({mois} est remplacé par le mois et l'année)
 const MOUSE_MESSAGES = [
   "Des souris ont rongé les pages de {mois}. Elles ont trouvé l'intrigue délicieuse.",
@@ -76,6 +87,13 @@ function formatDuration(hours) {
 const metaOf = ({ title, author }) => window.BOOK_META[`${title}|${author}`];
 const hoursOf = meta => meta.pages / (meta.comic ? PAGES_PER_HOUR.comic : PAGES_PER_HOUR.text);
 
+// "345 films" ; rien si le temps de lecture n'atteint pas une unité
+function equivalence(year, hours) {
+  const e = EQUIVALENTS[(year - FIRST_YEAR) % EQUIVALENTS.length];
+  const n = Math.round(hours / e.hours);
+  return n >= 1 ? `${formatNumber(n)} ${n > 1 ? e.many : e.one}` : '';
+}
+
 // Pages et temps de lecture des seuls livres présentés (ni best-sellers, ni compléments du club)
 function reading(list) {
   const books = list.flatMap(s => s.books);
@@ -111,17 +129,20 @@ function renderStats() {
   const books = sessions.flatMap(s => s.books);
   const titles = new Set(books.map(b => normalize(`${b.title}|${b.author}`)));
   const authors = new Set(books.map(b => normalize(b.author)).filter(a => a && a !== 'collectif'));
+  const { pages, hours } = reading(sessions);
+  const years = new Set(sessions.map(s => s.year)).size;
+  // [nombre, libellé, texte affiché], du plus petit nombre au plus grand
   const stats = [
-    [new Set(sessions.map(s => s.year)).size, 'Années'],
+    [years, 'Années'],
     [sessions.length, 'Séances'],
     [titles.size, 'Titres différents'],
     [authors.size, 'Auteurs'],
-    [formatNumber(reading(sessions).pages), 'Pages lues'],
-    [formatDuration(reading(sessions).hours), 'De lecture']
-  ];
-  $('statsBar').innerHTML = stats.map(([value, label]) => `
+    [pages, 'Pages lues', formatNumber(pages)],
+    [hours, 'De lecture', formatDuration(hours)]
+  ].sort((a, b) => a[0] - b[0]);
+  $('statsBar').innerHTML = stats.map(([value, label, text = value]) => `
     <div class="stat-card">
-      <div class="stat-value">${value}</div>
+      <div class="stat-value">${text}</div>
       <div class="stat-label">${label}</div>
     </div>`).join('');
 }
@@ -140,7 +161,7 @@ function renderBookcase() {
 
   $('bookcase').innerHTML = years.map(year => {
     const yearSessions = visible.filter(s => s.year === year);
-    // Une place par mois : les mois sans bilan reçoivent un livre poussiéreux
+    // Une place par mois : les mois sans bilan reçoivent un livre grignoté
     const spines = MONTHS_ORDER.map((month, monthIndex) => {
       const session = yearSessions.find(s => s.month === month);
       if (!session && month === HOLIDAY_MONTH) return holidaySpine(year, query);
@@ -160,10 +181,12 @@ function renderBookcase() {
     }).join('');
 
     const total = reading(yearSessions);
+    const same = equivalence(year, total.hours);
     return `
       <section class="shelf-unit">
         <h2 class="year-plaque">${year} <span class="count">${plural(yearSessions.length, 'séance')}</span>
-          <span class="count">${formatNumber(total.pages)} pages · ${formatDuration(total.hours)} de lecture</span></h2>
+          <span class="count">${formatNumber(total.pages)} pages · ${formatDuration(total.hours)} de lecture</span>
+          ${same ? `<span class="count">soit ${same}</span>` : ''}</h2>
         <div class="books-row">${spines}</div>
         <div class="shelf-plank"></div>
       </section>`;
@@ -236,20 +259,37 @@ function renderResults(query, visible) {
     : 'Aucun résultat';
 
   list.hidden = hits.length === 0;
-  list.innerHTML = hits.slice(0, MAX_RESULTS).map(h => `
+  list.innerHTML = hits.slice(0, MAX_RESULTS).map(h => {
+    const { name, tag } = titleAndTag(h.title, h.author);
+    return `
     <li>
       <button type="button" data-index="${sessions.indexOf(h.session)}">
-        <span class="result-title">${escapeHtml(h.title)}</span>
+        <span class="result-title">${escapeHtml(name)}${tag}</span>
         <span class="result-author">${escapeHtml(h.author)}</span>
         <span class="result-meta">${h.session.month} ${h.session.year}${h.origin ? ` · ${h.origin}` : ''}</span>
       </button>
-    </li>`).join('') +
+    </li>`;
+  }).join('') +
     (hits.length > MAX_RESULTS ? `<li class="result-more">+ ${hits.length - MAX_RESULTS} autres : précisez la recherche.</li>` : '');
+}
+
+// La mention "(BD)" ou "(manga)" quitte le titre pour devenir une étiquette ;
+// les BD sans mention la reçoivent aussi, d'après leur fiche
+const KIND_MENTION = /\s*\((BD|manga)\)/i;
+function titleAndTag(title, author) {
+  const mention = title.match(KIND_MENTION);
+  const meta = metaOf({ title, author });
+  const kind = mention ? mention[1].toLowerCase() : meta && meta.comic ? 'bd' : '';
+  return {
+    name: title.replace(KIND_MENTION, ''),
+    tag: kind ? ` <span class="kind-tag ${kind}">${kind === 'bd' ? 'BD' : 'Manga'}</span>` : ''
+  };
 }
 
 function bookItem({ title, author, url, note }, query) {
   const found = query && matchesEntry({ title, author }, query);
-  const safeTitle = escapeHtml(title);
+  const { name, tag } = titleAndTag(title, author);
+  const safeTitle = escapeHtml(name);
   const titleHtml = url
     ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
     : safeTitle;
@@ -263,13 +303,16 @@ function bookItem({ title, author, url, note }, query) {
   ].filter(Boolean).join(' · ') : '';
   return `
     <li class="book-item${found ? ' found' : ''}">
-      <div class="book-item-title">${titleHtml}</div>
+      <div class="book-item-title">${titleHtml}${tag}</div>
       ${author ? `<div class="book-item-author">${escapeHtml(author)}</div>` : ''}
       ${note ? `<div class="book-item-note">${escapeHtml(note)}</div>` : ''}
       ${length ? `<div class="book-item-meta">${escapeHtml(length)}</div>` : ''}
       ${edition ? `<details class="book-item-meta"><summary>Détails de l'édition</summary>${escapeHtml(edition)}</details>` : ''}
     </li>`;
 }
+
+// Ordre alphabétique des titres : accents et casse ignorés, "tome 2" avant "tome 10"
+const byTitle = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base', numeric: true });
 
 function extraList(label, pairs, query) {
   if (!pairs || !pairs.length) return '';
@@ -306,9 +349,9 @@ function showSession(index) {
   $('modalRightPage').innerHTML = `
     ${session.books.length ? `
       <h3>Livres présentés lors de cette séance</h3>
-      <ul class="book-list">${session.books.map(b => bookItem(b, query)).join('')}</ul>` : ''}
-    ${extraList('Complément du club : à lire au moins une fois', session.club, query)}
-    ${extraList(session.club ? 'Les grands classiques à lire' : 'Pour aller plus loin : sélection Best-sellers', session.bestsellers, query)}`;
+      <ul class="book-list">${[...session.books].sort((a, b) => byTitle(a.title, b.title)).map(b => bookItem(b, query)).join('')}</ul>` : ''}
+    ${extraList('Complément du club : à lire au moins une fois', [...(session.club || [])].sort(([a], [b]) => byTitle(a, b)), query)}
+    ${extraList(session.club ? 'Les grands classiques à lire' : 'Pour aller plus loin : sélection Best-sellers', [...(session.bestsellers || [])].sort(([a], [b]) => byTitle(a, b)), query)}`;
 
   // Sans liste du club, la sélection est le seul contenu : on l'ouvre
   if (!session.books.length) {

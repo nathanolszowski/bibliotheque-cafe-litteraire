@@ -46,7 +46,7 @@ La bibliothèque propre à ce café : son contenu vient des comptes rendus de se
 
 ## Evidence on Hand
 
-- Séances et livres réels dans `data.js`, à partir d'octobre 2023.
+- Séances et livres réels dans `data.js`, à partir de novembre 2023.
 - Métadonnées issues du catalogue de la Bibliothèque nationale de France dans `meta.js`.
 - Aucun témoignage, photo, chiffre de fréquentation ni information pratique sur les séances (lieu, date, inscription) n'est présent : ne rien inventer.
 
