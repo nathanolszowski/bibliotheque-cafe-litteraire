@@ -1,10 +1,3 @@
-// Palette de reliures pour les dos de livres
-const SPINE_COLORS = [
-  '#7a2e2e', '#2c4a3e', '#2b4560', '#6d4c3d',
-  '#5c3a62', '#8a5a2b', '#3a5a6b', '#4d5d3c',
-  '#843b4d', '#3e425e', '#6f4e37', '#2f5249'
-];
-
 const MONTHS_ORDER = [
   'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
   'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
@@ -153,13 +146,12 @@ function renderBookcase() {
       if (!session && month === HOLIDAY_MONTH) return holidaySpine(year, query);
       if (!session) return dustySpine(month, monthIndex, year, query);
       const index = sessions.indexOf(session);
-      const color = SPINE_COLORS[index % SPINE_COLORS.length];
       const height = 185 + ((session.books.length * 7) % 32);
       const state = query ? (matchesSession(session, query) ? 'highlighted' : 'dimmed') : '';
       const count = session.books.length || (session.bestsellers || []).length;
       const label = `${session.month} ${session.year} : ${session.theme} (${plural(count, 'livre')})`;
       return `
-        <button type="button" class="book-spine ${state}" style="background-color:${color}; height:${height}px;"
+        <button type="button" class="book-spine ${state}" style="height:${height}px;"
           data-index="${index}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">
           <span class="spine-month">${MONTHS_SHORT[monthIndex]}</span>
           <span class="spine-theme">${escapeHtml(session.short)}</span>

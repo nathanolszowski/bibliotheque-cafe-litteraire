@@ -37,3 +37,5 @@ Ne pas publier de nom, d'adresse ni de numéro de téléphone.
 Dans le dépôt : **Settings → Pages → Build and deployment → Deploy from a branch**, branche `main`, dossier `/ (root)`.
 
 Le dossier `sources/` (mails d'origine) est ignoré par git et ne doit jamais être publié.
+
+La police Bricolage Grotesque (licence SIL Open Font License) est hébergée dans `fonts/`.
