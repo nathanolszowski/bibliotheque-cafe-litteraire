@@ -96,7 +96,7 @@ function reading(list) {
 }
 
 function renderReadingTable() {
-  const years = [...new Set(sessions.map(s => s.year))];
+  const years = [...new Set(sessions.map(s => s.year))].sort((a, b) => b - a);
   const cell = list => {
     const r = reading(list);
     return r.pages ? `<td>${formatNumber(r.pages)} p.<span>${formatDuration(r.hours)}</span></td>` : '<td>–</td>';
@@ -110,7 +110,7 @@ function renderReadingTable() {
     <tfoot><tr><th scope="row">Total</th>${years.map(y => cell(sessions.filter(s => s.year === y))).join('')}</tr></tfoot>`;
   $('readingNote').textContent =
     `Livres présentés uniquement. Base : ${PAGES_PER_HOUR.text} pages à l'heure (${PAGES_PER_HOUR.comic} pour les BD et mangas). ` +
-    `Nombre de pages connu pour ${all.known} livres sur ${all.total}, d'après le catalogue de la Bibliothèque nationale de France ; ` +
+    `Nombre de pages connu pour ${all.known} livres sur ${all.total} présentations (un même titre peut revenir), d'après le catalogue de la Bibliothèque nationale de France ; ` +
     `il varie selon l'édition.`;
 }
 
@@ -121,9 +121,9 @@ function renderStats() {
   const stats = [
     [new Set(sessions.map(s => s.year)).size, 'Années'],
     [sessions.length, 'Séances'],
-    [titles.size, 'Livres présentés'],
+    [titles.size, 'Titres différents'],
     [authors.size, 'Auteurs'],
-    [formatNumber(reading(sessions).pages), 'Pages lues'],
+    [formatNumber(reading(sessions).pages), 'Pages présentées'],
     [formatDuration(reading(sessions).hours), 'De lecture']
   ];
   $('statsBar').innerHTML = stats.map(([value, label]) => `
@@ -262,9 +262,10 @@ function bookItem({ title, author, url, note }, query) {
     ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
     : safeTitle;
   const meta = metaOf({ title, author });
-  const details = meta ? [
-    meta.pages && `${formatNumber(meta.pages)} pages`,
-    meta.pages && `${formatDuration(hoursOf(meta))} de lecture`,
+  const length = meta && meta.pages
+    ? `${formatNumber(meta.pages)} pages · ${formatDuration(hoursOf(meta))} de lecture`
+    : '';
+  const edition = meta ? [
     [meta.publisher, meta.year].filter(Boolean).join(', '),
     meta.isbn && `ISBN ${meta.isbn}`
   ].filter(Boolean).join(' · ') : '';
@@ -273,7 +274,8 @@ function bookItem({ title, author, url, note }, query) {
       <div class="book-item-title">${titleHtml}</div>
       ${author ? `<div class="book-item-author">${escapeHtml(author)}</div>` : ''}
       ${note ? `<div class="book-item-note">${escapeHtml(note)}</div>` : ''}
-      ${details ? `<div class="book-item-meta">${escapeHtml(details)}</div>` : ''}
+      ${length ? `<div class="book-item-meta">${escapeHtml(length)}</div>` : ''}
+      ${edition ? `<details class="book-item-meta"><summary>Détails de l'édition</summary>${escapeHtml(edition)}</details>` : ''}
     </li>`;
 }
 
@@ -295,7 +297,7 @@ function showSession(index) {
 
   const total = reading([session]);
   const readingHtml = total.known ? `
-      <span><strong>Pages lues :</strong> ${formatNumber(total.pages)}</span>
+      <span><strong>Pages présentées :</strong> ${formatNumber(total.pages)}</span>
       <span><strong>Temps de lecture :</strong> ${formatDuration(total.hours)}</span>
       ${total.known < total.total ? `<span>Calculé sur ${total.known} livres sur ${total.total}</span>` : ''}` : '';
 
@@ -324,21 +326,20 @@ function showSession(index) {
   $('modalRightPage').scrollTop = 0;
   document.querySelector('.book-pages').scrollTop = 0;
 
-  $('modalCounter').textContent = `${index + 1} / ${sessions.length}`;
+  $('modalCounter').textContent = `Séance ${index + 1} sur ${sessions.length}`;
   $('prevSessionBtn').disabled = index === 0;
   $('nextSessionBtn').disabled = index === sessions.length - 1;
 }
 
-const isOpen = () => $('bookModal').classList.contains('open');
+const isOpen = () => $('bookModal').open;
 
 // L'adresse (#2025-03) reflète la séance ouverte : lien partageable et bouton "retour"
 function syncWithHash() {
   const index = sessions.findIndex(s => `#${s.id}` === location.hash);
   const modal = $('bookModal');
   if (index < 0) {
-    if (!isOpen()) return;
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
+    if (!document.body.classList.contains('locked')) return;
+    modal.close();
     document.body.classList.remove('locked');
     if (lastFocus && lastFocus.isConnected) lastFocus.focus();
     return;
@@ -346,8 +347,7 @@ function syncWithHash() {
   const wasOpen = isOpen();
   if (!wasOpen) lastFocus = document.activeElement;
   showSession(index);
-  modal.classList.add('open');
-  modal.setAttribute('aria-hidden', 'false');
+  if (!wasOpen) modal.showModal();
   document.body.classList.add('locked');
   if (!wasOpen) $('closeBookModal').focus();
 }
@@ -389,13 +389,21 @@ $('closeBookModal').addEventListener('click', closeSession);
 $('bookModal').addEventListener('click', e => {
   if (e.target.id === 'bookModal') closeSession();
 });
+// Échap ferme le livre en passant par l'adresse, pour garder le bouton "retour" cohérent
+$('bookModal').addEventListener('cancel', e => {
+  e.preventDefault();
+  closeSession();
+});
+// Certains navigateurs ferment sans laisser annuler : on remet alors l'adresse à jour
+$('bookModal').addEventListener('close', () => {
+  if (!isOpen() && sessions.some(s => `#${s.id}` === location.hash)) closeSession();
+});
 $('prevSessionBtn').addEventListener('click', () => goTo(currentIndex - 1));
 $('nextSessionBtn').addEventListener('click', () => goTo(currentIndex + 1));
 
 document.addEventListener('keydown', e => {
   if (!isOpen()) return;
-  if (e.key === 'Escape') closeSession();
-  else if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
+  if (e.key === 'ArrowLeft') goTo(currentIndex - 1);
   else if (e.key === 'ArrowRight') goTo(currentIndex + 1);
 });
 

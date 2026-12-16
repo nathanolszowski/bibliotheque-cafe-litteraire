@@ -44,20 +44,20 @@
     </footer>
   </div>
 
-  <div class="modal-backdrop" id="bookModal" aria-hidden="true">
-    <div class="open-book" role="dialog" aria-modal="true" aria-labelledby="sessionTitle">
+  <dialog class="modal-backdrop" id="bookModal" aria-labelledby="sessionTitle">
+    <div class="open-book">
       <button class="close-btn" id="closeBookModal" aria-label="Fermer">&times;</button>
       <div class="book-pages">
         <div class="page-left" id="modalLeftPage"></div>
         <div class="page-right" id="modalRightPage"></div>
       </div>
       <div class="book-controls">
-        <button class="btn btn-secondary" id="prevSessionBtn">&larr; <span>Séance précédente</span></button>
+        <button class="btn btn-secondary" id="prevSessionBtn" aria-label="Séance précédente">&larr; <span>Séance précédente</span></button>
         <span id="modalCounter" class="counter"></span>
-        <button class="btn btn-secondary" id="nextSessionBtn"><span>Séance suivante</span> &rarr;</button>
+        <button class="btn btn-secondary" id="nextSessionBtn" aria-label="Séance suivante"><span>Séance suivante</span> &rarr;</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
   <dialog class="mouse-dialog" id="mouseDialog" aria-labelledby="mouseText">
     <form method="dialog">

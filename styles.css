@@ -54,32 +54,32 @@ header p {
 /* Tableau de bord statistiques */
 .stats-bar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.75rem;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.6rem;
+  margin-bottom: 1rem;
 }
 
 .stat-card {
   background: var(--paper);
   border: 1px solid var(--paper-edge);
   border-radius: 10px;
-  padding: 1rem 1.2rem;
+  padding: 0.5rem 0.4rem;
   text-align: center;
   box-shadow: 0 4px 12px rgba(79, 49, 27, 0.07);
 }
 
 .stat-value {
   font-family: 'Georgia', serif;
-  font-size: 1.9rem;
+  font-size: 1.35rem;
   font-weight: bold;
   color: var(--accent);
 }
 
 .stat-label {
-  font-size: 0.85rem;
+  font-size: 0.72rem;
   color: var(--ink-muted);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   margin-top: 0.2rem;
 }
 
@@ -94,7 +94,7 @@ header p {
   border: 1px solid var(--paper-edge);
   border-radius: 12px;
   padding: 0.9rem 1.1rem;
-  margin-bottom: 2.2rem;
+  margin-bottom: 1.5rem;
   box-shadow: 0 4px 14px rgba(79, 49, 27, 0.06);
 }
 
@@ -112,7 +112,7 @@ textarea {
   font-family: inherit;
   font-size: 0.95rem;
   padding: 0.55rem 0.85rem;
-  border: 1px solid #d5c7b4;
+  border: 1px solid #8f7d66;
   border-radius: 8px;
   background: #fffdf9;
   color: var(--ink);
@@ -121,7 +121,7 @@ textarea {
 input[type="search"]:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   border-color: transparent;
 }
 
@@ -276,8 +276,7 @@ textarea:focus {
 }
 
 .book-spine.dimmed {
-  opacity: 0.28;
-  filter: grayscale(0.5);
+  filter: grayscale(1) brightness(0.7);
 }
 
 .book-spine.highlighted {
@@ -326,14 +325,20 @@ textarea:focus {
   inset: 0;
   background: rgba(24, 15, 9, 0.72);
   backdrop-filter: blur(4px);
-  display: none;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  color: var(--ink);
   align-items: center;
   justify-content: center;
   padding: 1.2rem;
-  z-index: 100;
 }
 
-.modal-backdrop.open {
+.modal-backdrop::backdrop { background: transparent; }
+
+.modal-backdrop[open] {
   display: flex;
   animation: fadeIn 0.2s ease;
 }
@@ -528,7 +533,7 @@ button.book-spine { border: none; font-family: inherit; flex-shrink: 0; }
   list-style: none;
   max-height: 300px;
   overflow-y: auto;
-  margin: -1.4rem 0 2.2rem;
+  margin: -0.9rem 0 1.5rem;
   background: var(--paper);
   border: 1px solid var(--paper-edge);
   border-radius: 12px;
@@ -583,7 +588,10 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
 
 @media (max-width: 760px) {
   body { padding: 1.25rem 0.75rem 3rem; }
-  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .stats-bar { grid-template-columns: repeat(3, 1fr); }
+  .reading { padding: 0.9rem 0.6rem; }
+  .reading table { font-size: 0.82rem; }
+  .reading th, .reading td { padding: 0.4rem 0.25rem; }
   .bookcase { padding: 1.3rem 0.8rem 1.6rem; }
   .book-pages { display: block; overflow-y: auto; }
   .page-left, .page-right { overflow: visible; padding: 1.4rem 1.1rem; }
@@ -597,7 +605,7 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
 
 /* Mois sans bilan : reliure fanée, poussière et toile d'araignée */
 .book-spine.dusty {
-  background-color: #877c6d;
+  background-color: #665c50;
   background-image:
     radial-gradient(rgba(240, 232, 215, 0.55) 0.7px, transparent 1.2px),
     radial-gradient(rgba(240, 232, 215, 0.35) 1px, transparent 1.6px),
@@ -608,8 +616,7 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
   overflow: hidden;
 }
 .book-spine.dusty:hover { filter: saturate(0.6) brightness(1.1); }
-.book-spine.dusty.dimmed { filter: grayscale(0.8); }
-.book-spine.dusty > span { opacity: 0.65; }
+.book-spine.dusty.dimmed { filter: grayscale(1) brightness(0.8); }
 /* La toile dans le coin supérieur droit */
 .book-spine.dusty > .spine-month::after {
   content: "";
@@ -657,7 +664,27 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
 }
 
 /* Métadonnées et bilan de lecture */
-@media (min-width: 761px) { .stats-bar { grid-template-columns: repeat(3, 1fr); } }
+.book-item-meta summary { cursor: pointer; padding: 0.2rem 0; }
+.book-item a[target="_blank"]::after { content: " ↗"; content: " ↗" / ""; font-size: 0.85em; color: var(--accent); }
+
+/* Écrans étroits : les mois passent à la ligne au lieu de sortir du meuble, une planche par rangée */
+@media (max-width: 920px) {
+  .books-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 58px));
+    grid-auto-rows: 232px;
+    justify-content: center;
+    column-gap: 5px;
+    row-gap: 0;
+    padding: 0 0.3rem;
+    overflow: visible;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 220px, var(--wood-light) 220px, var(--wood-dark) 232px),
+      rgba(25, 13, 5, 0.25);
+  }
+  .book-spine { width: auto; min-width: 0; align-self: end; margin-bottom: 12px; }
+  .shelf-plank { display: none; }
+}
 .book-item-meta { font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.3rem; line-height: 1.4; }
 .year-plaque { flex-wrap: wrap; }
 .reading {
