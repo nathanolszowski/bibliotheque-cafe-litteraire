@@ -655,3 +655,23 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
   background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
 }
+
+/* Métadonnées et bilan de lecture */
+@media (min-width: 761px) { .stats-bar { grid-template-columns: repeat(3, 1fr); } }
+.book-item-meta { font-size: 0.78rem; color: var(--ink-muted); margin-top: 0.3rem; line-height: 1.4; }
+.year-plaque { flex-wrap: wrap; }
+.reading {
+  margin-top: 1.75rem;
+  background: var(--paper);
+  border: 1px solid var(--paper-edge);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+}
+.reading summary { cursor: pointer; font-family: Georgia, serif; font-size: 1.15rem; color: var(--wood-dark); }
+.table-scroll { overflow-x: auto; margin: 0.9rem 0; }
+.reading table { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.reading th, .reading td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--paper-edge); text-align: right; white-space: nowrap; }
+.reading th:first-child { text-align: left; }
+.reading td span { display: block; font-size: 0.78rem; color: var(--ink-muted); }
+.reading tfoot { font-weight: bold; color: var(--accent); }
+.reading p { font-size: 0.8rem; color: var(--ink-muted); line-height: 1.5; }

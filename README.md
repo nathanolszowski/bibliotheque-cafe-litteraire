@@ -26,6 +26,10 @@ Ajouter une entrée à la liste de `data.js`, puis pousser sur `main` :
 
 Les mois sans entrée affichent un livre poussiéreux, et août un cahier de vacances.
 
+## Pages et temps de lecture
+
+`meta.js` donne pour chaque livre (clé `Titre|Auteur`) le nombre de pages, l'éditeur, l'année et l'ISBN, d'après le catalogue de la BnF. Un livre absent de ce fichier n'entre pas dans les totaux. Seuls les livres présentés sont comptés, à 50 pages à l'heure (100 pour les BD et mangas) : voir `PAGES_PER_HOUR` dans `app.js`.
+
 Ne pas publier de nom, d'adresse ni de numéro de téléphone.
 
 ## Publication sur GitHub Pages

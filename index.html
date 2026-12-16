@@ -33,6 +33,12 @@
       <noscript><p class="empty">Activez JavaScript pour parcourir la bibliothèque.</p></noscript>
     </main>
 
+    <details class="reading">
+      <summary>Bilan de lecture par mois et par année</summary>
+      <div class="table-scroll"><table id="readingTable"></table></div>
+      <p id="readingNote"></p>
+    </details>
+
     <footer>
       Bilan établi à partir des comptes rendus des séances. Les liens mènent aux fiches Fnac ou Babelio des ouvrages.
     </footer>
@@ -62,6 +68,7 @@
   </dialog>
 
   <script src="data.js"></script>
+  <script src="meta.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -13,6 +13,10 @@ const MONTHS_ORDER = [
 const MONTHS_SHORT = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
 const MAX_RESULTS = 40;
 
+// Vitesse d'un bon lecteur moyen : environ 250 mots par minute, soit 50 pages de roman à l'heure.
+// Une BD ou un manga se lit à peu près deux fois plus vite.
+const PAGES_PER_HOUR = { text: 50, comic: 100 };
+
 // Messages affichés pour les mois sans bilan ({mois} est remplacé par le mois et l'année)
 const MOUSE_MESSAGES = [
   "Des souris ont rongé les pages de {mois}. Elles ont trouvé l'intrigue délicieuse.",
@@ -67,6 +71,49 @@ function matchesSession(session, query) {
     entries(session).some(e => matchesEntry(e, query));
 }
 
+const formatNumber = n => n.toLocaleString('fr-FR');
+
+function formatDuration(hours) {
+  const minutes = Math.round(hours * 60);
+  if (minutes < 60) return `${minutes} min`;
+  if (hours >= 20) return `${formatNumber(Math.round(hours))} h`;
+  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')}`;
+}
+
+const metaOf = ({ title, author }) => window.BOOK_META[`${title}|${author}`];
+const hoursOf = meta => meta.pages / (meta.comic ? PAGES_PER_HOUR.comic : PAGES_PER_HOUR.text);
+
+// Pages et temps de lecture des seuls livres présentés (ni best-sellers, ni compléments du club)
+function reading(list) {
+  const books = list.flatMap(s => s.books);
+  const known = books.map(metaOf).filter(m => m && m.pages);
+  return {
+    pages: known.reduce((sum, m) => sum + m.pages, 0),
+    hours: known.reduce((sum, m) => sum + hoursOf(m), 0),
+    known: known.length,
+    total: books.length
+  };
+}
+
+function renderReadingTable() {
+  const years = [...new Set(sessions.map(s => s.year))];
+  const cell = list => {
+    const r = reading(list);
+    return r.pages ? `<td>${formatNumber(r.pages)} p.<span>${formatDuration(r.hours)}</span></td>` : '<td>–</td>';
+  };
+  const all = reading(sessions);
+  $('readingTable').innerHTML = `
+    <thead><tr><th scope="col">Mois</th>${years.map(y => `<th scope="col">${y}</th>`).join('')}</tr></thead>
+    <tbody>${MONTHS_ORDER.map(month => `
+      <tr><th scope="row">${month}</th>${years.map(y => cell(sessions.filter(s => s.year === y && s.month === month))).join('')}</tr>`).join('')}
+    </tbody>
+    <tfoot><tr><th scope="row">Total</th>${years.map(y => cell(sessions.filter(s => s.year === y))).join('')}</tr></tfoot>`;
+  $('readingNote').textContent =
+    `Livres présentés uniquement. Base : ${PAGES_PER_HOUR.text} pages à l'heure (${PAGES_PER_HOUR.comic} pour les BD et mangas). ` +
+    `Nombre de pages connu pour ${all.known} livres sur ${all.total}, d'après le catalogue de la Bibliothèque nationale de France ; ` +
+    `il varie selon l'édition.`;
+}
+
 function renderStats() {
   const books = sessions.flatMap(s => s.books);
   const titles = new Set(books.map(b => normalize(`${b.title}|${b.author}`)));
@@ -75,7 +122,9 @@ function renderStats() {
     [new Set(sessions.map(s => s.year)).size, 'Années'],
     [sessions.length, 'Séances'],
     [titles.size, 'Livres présentés'],
-    [authors.size, 'Auteurs']
+    [authors.size, 'Auteurs'],
+    [formatNumber(reading(sessions).pages), 'Pages lues'],
+    [formatDuration(reading(sessions).hours), 'De lecture']
   ];
   $('statsBar').innerHTML = stats.map(([value, label]) => `
     <div class="stat-card">
@@ -118,9 +167,11 @@ function renderBookcase() {
         </button>`;
     }).join('');
 
+    const total = reading(yearSessions);
     return `
       <section class="shelf-unit">
-        <h2 class="year-plaque">${year} <span class="count">${plural(yearSessions.length, 'séance')}</span></h2>
+        <h2 class="year-plaque">${year} <span class="count">${plural(yearSessions.length, 'séance')}</span>
+          <span class="count">${formatNumber(total.pages)} pages · ${formatDuration(total.hours)} de lecture</span></h2>
         <div class="books-row">${spines}</div>
         <div class="shelf-plank"></div>
       </section>`;
@@ -210,11 +261,19 @@ function bookItem({ title, author, url, note }, query) {
   const titleHtml = url
     ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${safeTitle}</a>`
     : safeTitle;
+  const meta = metaOf({ title, author });
+  const details = meta ? [
+    meta.pages && `${formatNumber(meta.pages)} pages`,
+    meta.pages && `${formatDuration(hoursOf(meta))} de lecture`,
+    [meta.publisher, meta.year].filter(Boolean).join(', '),
+    meta.isbn && `ISBN ${meta.isbn}`
+  ].filter(Boolean).join(' · ') : '';
   return `
     <li class="book-item${found ? ' found' : ''}">
       <div class="book-item-title">${titleHtml}</div>
       ${author ? `<div class="book-item-author">${escapeHtml(author)}</div>` : ''}
       ${note ? `<div class="book-item-note">${escapeHtml(note)}</div>` : ''}
+      ${details ? `<div class="book-item-meta">${escapeHtml(details)}</div>` : ''}
     </li>`;
 }
 
@@ -234,6 +293,12 @@ function showSession(index) {
   currentIndex = index;
   const query = normalize($('searchInput').value.trim());
 
+  const total = reading([session]);
+  const readingHtml = total.known ? `
+      <span><strong>Pages lues :</strong> ${formatNumber(total.pages)}</span>
+      <span><strong>Temps de lecture :</strong> ${formatDuration(total.hours)}</span>
+      ${total.known < total.total ? `<span>Calculé sur ${total.known} livres sur ${total.total}</span>` : ''}` : '';
+
   $('modalLeftPage').innerHTML = `
     <div>
       <div class="session-date">${session.month} ${session.year}</div>
@@ -241,7 +306,7 @@ function showSession(index) {
       <p class="session-desc">${escapeHtml(session.description)}</p>
     </div>
     <div class="session-meta">
-      <span><strong>Livres présentés :</strong> ${session.books.length || 'non conservés'}</span>
+      <span><strong>Livres présentés :</strong> ${session.books.length || 'non conservés'}</span>${readingHtml}
     </div>`;
 
   $('modalRightPage').innerHTML = `
@@ -341,5 +406,6 @@ window.addEventListener('popstate', syncWithHash);
 
 populateYearFilter();
 renderStats();
+renderReadingTable();
 renderBookcase();
 syncWithHash();
