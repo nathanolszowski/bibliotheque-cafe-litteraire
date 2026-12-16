@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Le bilan des séances d'un café littéraire : une étagère par année, un ouvrage par séance." />
+  <title>Bibliothèque du Café Littéraire</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Bibliothèque du Café Littéraire</h1>
+      <p>Une étagère par année, un ouvrage par séance. Cliquez sur un livre pour découvrir les lectures proposées.</p>
+    </header>
+
+    <section class="stats-bar" id="statsBar" aria-label="Statistiques"></section>
+
+    <section class="toolbar">
+      <div class="search-group">
+        <input type="search" id="searchInput" placeholder="Rechercher un livre, un auteur ou une thématique..." aria-label="Rechercher" />
+        <select id="yearFilter" aria-label="Filtrer par année">
+          <option value="all">Toutes les années</option>
+        </select>
+      </div>
+      <span class="search-status" id="searchStatus" role="status"></span>
+    </section>
+
+    <ul class="search-results" id="searchResults" hidden></ul>
+
+    <main class="bookcase" id="bookcase">
+      <noscript><p class="empty">Activez JavaScript pour parcourir la bibliothèque.</p></noscript>
+    </main>
+
+    <footer>
+      Bilan établi à partir des comptes rendus des séances. Les liens mènent aux fiches Fnac ou Babelio des ouvrages.
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="bookModal" aria-hidden="true">
+    <div class="open-book" role="dialog" aria-modal="true" aria-labelledby="sessionTitle">
+      <button class="close-btn" id="closeBookModal" aria-label="Fermer">&times;</button>
+      <div class="book-pages">
+        <div class="page-left" id="modalLeftPage"></div>
+        <div class="page-right" id="modalRightPage"></div>
+      </div>
+      <div class="book-controls">
+        <button class="btn btn-secondary" id="prevSessionBtn">&larr; <span>Séance précédente</span></button>
+        <span id="modalCounter" class="counter"></span>
+        <button class="btn btn-secondary" id="nextSessionBtn"><span>Séance suivante</span> &rarr;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
