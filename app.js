@@ -123,7 +123,7 @@ function renderStats() {
     [sessions.length, 'Séances'],
     [titles.size, 'Titres différents'],
     [authors.size, 'Auteurs'],
-    [formatNumber(reading(sessions).pages), 'Pages présentées'],
+    [formatNumber(reading(sessions).pages), 'Pages lues'],
     [formatDuration(reading(sessions).hours), 'De lecture']
   ];
   $('statsBar').innerHTML = stats.map(([value, label]) => `
@@ -297,7 +297,7 @@ function showSession(index) {
 
   const total = reading([session]);
   const readingHtml = total.known ? `
-      <span><strong>Pages présentées :</strong> ${formatNumber(total.pages)}</span>
+      <span><strong>Pages lues :</strong> ${formatNumber(total.pages)}</span>
       <span><strong>Temps de lecture :</strong> ${formatDuration(total.hours)}</span>
       ${total.known < total.total ? `<span>Calculé sur ${total.known} livres sur ${total.total}</span>` : ''}` : '';
 

@@ -584,6 +584,9 @@ button.book-spine { border: none; font-family: inherit; flex-shrink: 0; }
 .close-btn { z-index: 2; }
 
 footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--ink-muted); }
+.copyright { margin-top: 0.5rem; }
+.copyright a { color: inherit; text-underline-offset: 3px; }
+.copyright a:hover { color: var(--accent); }
 .empty { color: #f3e8d8; text-align: center; padding: 2rem; }
 
 @media (max-width: 760px) {
