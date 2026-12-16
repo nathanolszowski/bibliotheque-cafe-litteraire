@@ -638,3 +638,21 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
 .mouse-dialog::backdrop { background: rgba(24, 15, 9, 0.72); }
 .mouse { font-size: 3.2rem; }
 .mouse-dialog p { font-family: Georgia, serif; font-size: 1.1rem; line-height: 1.5; margin: 0.8rem 0 1.3rem; }
+
+/* Août : cahier de vacances, sable et mer, avec son marque-page */
+.book-spine.holiday {
+  background: linear-gradient(180deg, #e8cf9a 0 77%, #3f8fa8 77% 100%);
+  color: #3b2a14;
+}
+.holiday .spine-theme { text-shadow: none; }
+.holiday .spine-badge { background: rgba(255, 255, 255, 0.85); }
+.bookmark {
+  position: absolute;
+  top: -14px;
+  right: 9px;
+  width: 9px;
+  height: 22px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+.dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }

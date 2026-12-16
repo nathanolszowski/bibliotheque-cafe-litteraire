@@ -23,6 +23,10 @@ const MOUSE_MESSAGES = [
 ];
 let lastMessage = -1;
 
+// Août : pas de séance, ce sont les vacances
+const HOLIDAY_MONTH = 'Août';
+const HOLIDAY_MESSAGE = "Le café est fermé en août {annee}, les lecteurs sont à la plage. Les souris aussi : elles ne supportent pas le sable entre les pages.";
+
 const $ = id => document.getElementById(id);
 
 // Comparaison sans casse ni accents : "camus" trouve "Camus", "emile" trouve "Émile"
@@ -97,6 +101,7 @@ function renderBookcase() {
     // Une place par mois : les mois sans bilan reçoivent un livre poussiéreux
     const spines = MONTHS_ORDER.map((month, monthIndex) => {
       const session = yearSessions.find(s => s.month === month);
+      if (!session && month === HOLIDAY_MONTH) return holidaySpine(year, query);
       if (!session) return dustySpine(month, monthIndex, year, query);
       const index = sessions.indexOf(session);
       const color = SPINE_COLORS[index % SPINE_COLORS.length];
@@ -136,13 +141,40 @@ function dustySpine(month, monthIndex, year, query) {
     </button>`;
 }
 
+function holidaySpine(year, query) {
+  const label = `${HOLIDAY_MONTH} ${year} : vacances`;
+  return `
+    <button type="button" class="book-spine holiday${query ? ' dimmed' : ''}" style="height:190px;"
+      data-holiday="${year}" title="${label}" aria-label="${label}">
+      <span class="bookmark"></span>
+      <span class="spine-month">${HOLIDAY_MONTH}</span>
+      <span class="spine-theme">Vacances</span>
+      <span class="spine-badge">☀️</span>
+    </button>`;
+}
+
+// Fenêtre commune aux livres sans séance ; summerIndex >= 0 ajoute le bouton des lectures d'été
+function showMessage(icon, text, summerIndex = -1) {
+  $('mouseIcon').textContent = icon;
+  $('mouseText').textContent = text;
+  $('summerBtn').hidden = summerIndex < 0;
+  $('summerBtn').dataset.session = summerIndex;
+  $('mouseDialog').showModal();
+}
+
+function showHolidayMessage(year) {
+  const summerIndex = sessions.findIndex(s => s.year === year && s.summerReads);
+  showMessage('🏖️', HOLIDAY_MESSAGE.replace('{annee}', year), summerIndex);
+}
+
 function showMouseMessage(period) {
   // Jamais deux fois de suite le même message
   let next = Math.floor(Math.random() * (MOUSE_MESSAGES.length - 1));
   if (next >= lastMessage && lastMessage >= 0) next += 1;
   lastMessage = next;
-  $('mouseText').textContent = MOUSE_MESSAGES[next].replace('{mois}', period.toLowerCase());
-  $('mouseDialog').showModal();
+  showMessage('🐭', MOUSE_MESSAGES[next]
+    .replace(/de \{mois\}/, /^[aeiou]/i.test(period) ? "d'{mois}" : 'de {mois}')
+    .replace('{mois}', period.toLowerCase()));
 }
 
 function renderResults(query, visible) {
@@ -276,6 +308,12 @@ function closeSession() {
 $('bookcase').addEventListener('click', e => {
   const dusty = e.target.closest('[data-missing]');
   if (dusty) showMouseMessage(dusty.dataset.missing);
+  const holiday = e.target.closest('[data-holiday]');
+  if (holiday) showHolidayMessage(Number(holiday.dataset.holiday));
+});
+$('summerBtn').addEventListener('click', () => {
+  $('mouseDialog').close();
+  openSession(Number($('summerBtn').dataset.session));
 });
 // Un clic sur le fond referme le message
 $('mouseDialog').addEventListener('click', e => {
