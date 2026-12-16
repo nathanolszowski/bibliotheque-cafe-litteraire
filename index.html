@@ -6,12 +6,33 @@
   <meta name="description" content="Le bilan des séances d'un café littéraire : une étagère par année, un ouvrage par séance." />
   <title>Bibliothèque du Café Littéraire</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
+  <!-- Habillage de Noël : la souris au bonnet, dessinée une fois et réutilisée avec <use> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="souris-noel" viewBox="0 0 110 100">
+      <g stroke="#141d63" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M84 84C106 86 110 64 96 60" fill="none"/>
+        <path d="M36 92C36 62 50 52 66 54S90 72 88 92Z" fill="#fffdf6"/>
+        <circle cx="62" cy="39" r="13" fill="#fffdf6"/>
+        <circle cx="62" cy="39" r="6" fill="#ff8fb1" stroke="none"/>
+        <path d="M8 66C14 56 24 40 44 40S68 52 66 62 52 74 38 74 14 72 8 66Z" fill="#fffdf6"/>
+        <path d="M27 42C31 18 47 7 62 12S76 30 77 37C69 29 62 30 57 42Z" fill="#e5283c"/>
+        <path d="M27 43C36 36 49 36 59 43" fill="none" stroke-width="12"/>
+        <path d="M27 43C36 36 49 36 59 43" fill="none" stroke="#fff" stroke-width="6"/>
+        <circle cx="78" cy="39" r="7" fill="#fff"/>
+        <path d="M19 68L5 74M22 70L13 80" fill="none" stroke-width="2"/>
+        <path d="M48 92h-10M76 92H64" fill="none" stroke-width="5"/>
+      </g>
+      <circle cx="31" cy="55" r="3.5" fill="#141d63"/>
+      <circle cx="9" cy="65" r="4.5" fill="#ff5d8f" stroke="#141d63" stroke-width="2.5"/>
+    </symbol>
+  </svg>
   <div class="container">
     <header>
-      <h1>Bibliothèque du Café Littéraire</h1>
+      <svg class="souris souris-titre" aria-hidden="true"><use href="#souris-noel"/></svg>
+      <h1><span class="b-noel">B<svg class="bonnet" viewBox="0 0 100 80" aria-hidden="true"><g stroke="#141d63" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M88 66C86 30 68 8 46 10S16 30 13 52L25 54C27 40 34 34 41 34C36 44 32 54 30 66Z" fill="#e5283c"/><path d="M28 67Q59 56 91 67" fill="none" stroke-width="20"/><path d="M28 67Q59 56 91 67" fill="none" stroke="#fff" stroke-width="12"/><circle cx="18" cy="57" r="10" fill="#fff"/></g></svg></span>ibliothèque du Café Littéraire</h1>
       <p>Voici la bibliothèque de lecture du café littéraire. Cliquez sur un livre pour découvrir les lectures proposées par ses membres.</p>
     </header>
 
@@ -40,6 +61,7 @@
     </details>
 
     <footer>
+      <svg class="souris souris-pied" aria-hidden="true"><use href="#souris-noel"/></svg>
       Bilan établi à partir des comptes rendus des séances. Les liens mènent aux fiches Fnac ou Babelio des ouvrages.
       <p class="copyright">&copy; 2026 <a href="https://www.laetitiavia.com/cafe-philo-litteraire" target="_blank" rel="noopener noreferrer">Café littéraire x Sannois</a></p>
     </footer>
@@ -70,6 +92,6 @@
 
   <script src="data.js?v=7"></script>
   <script src="meta.js?v=44"></script>
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

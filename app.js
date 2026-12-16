@@ -221,7 +221,9 @@ function holidaySpine(year, query) {
 
 // Fenêtre commune aux livres sans séance
 function showMessage(icon, text) {
-  $('mouseIcon').textContent = icon;
+  // La souris de la fenêtre porte elle aussi son bonnet
+  if (icon === '🐭') $('mouseIcon').innerHTML = '<svg class="souris"><use href="#souris-noel"/></svg>';
+  else $('mouseIcon').textContent = icon;
   $('mouseText').textContent = text;
   $('mouseDialog').showModal();
 }
