@@ -1,7 +1,6 @@
 // Données du site : une entrée par séance.
 // books : livres présentés par le club · bestsellers : sélection Best-sellers [titre, auteur]
 // club : compléments du club [titre, auteur] · short : libellé écrit sur le dos du livre
-// summerReads : séance ouverte par le bouton « Lectures de l'été » du mois d'août
 window.SESSIONS = [
   {
     year: 2023,
@@ -233,7 +232,6 @@ window.SESSIONS = [
   {
     year: 2024,
     month: "Juillet",
-    summerReads: true,
     theme: "Coups de cœur de l'été",
     short: "Été 2024",
     description: "Les lectures à glisser dans les valises.",
@@ -511,7 +509,6 @@ window.SESSIONS = [
   {
     year: 2025,
     month: "Juin",
-    summerReads: true,
     theme: "Histoires vraies",
     short: "Histoires vraies",
     description: "Témoignages, biographies et romans inspirés du réel. Deux lectures d'été ont été proposées.",
@@ -856,7 +853,6 @@ window.SESSIONS = [
   {
     year: 2026,
     month: "Septembre",
-    summerReads: true,
     theme: "Les livres de l'été",
     short: "Été 2026",
     description: "De retour de vacances, les lectures de l'été.",

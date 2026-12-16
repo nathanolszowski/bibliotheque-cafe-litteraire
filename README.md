@@ -24,7 +24,7 @@ Ajouter une entrée à la liste de `data.js`, puis pousser sur `main` :
 },
 ```
 
-Les mois sans entrée affichent un livre poussiéreux, et août un cahier de vacances. Ajouter `summerReads: true` à la séance qui rassemble les lectures de l'été pour l'ouvrir depuis le mois d'août.
+Les mois sans entrée affichent un livre poussiéreux, et août un cahier de vacances.
 
 Ne pas publier de nom, d'adresse ni de numéro de téléphone.
 

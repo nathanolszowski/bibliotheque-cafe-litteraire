@@ -153,18 +153,15 @@ function holidaySpine(year, query) {
     </button>`;
 }
 
-// Fenêtre commune aux livres sans séance ; summerIndex >= 0 ajoute le bouton des lectures d'été
-function showMessage(icon, text, summerIndex = -1) {
+// Fenêtre commune aux livres sans séance
+function showMessage(icon, text) {
   $('mouseIcon').textContent = icon;
   $('mouseText').textContent = text;
-  $('summerBtn').hidden = summerIndex < 0;
-  $('summerBtn').dataset.session = summerIndex;
   $('mouseDialog').showModal();
 }
 
 function showHolidayMessage(year) {
-  const summerIndex = sessions.findIndex(s => s.year === year && s.summerReads);
-  showMessage('🏖️', HOLIDAY_MESSAGE.replace('{annee}', year), summerIndex);
+  showMessage('🏖️', HOLIDAY_MESSAGE.replace('{annee}', year));
 }
 
 function showMouseMessage(period) {
@@ -310,10 +307,6 @@ $('bookcase').addEventListener('click', e => {
   if (dusty) showMouseMessage(dusty.dataset.missing);
   const holiday = e.target.closest('[data-holiday]');
   if (holiday) showHolidayMessage(Number(holiday.dataset.holiday));
-});
-$('summerBtn').addEventListener('click', () => {
-  $('mouseDialog').close();
-  openSession(Number($('summerBtn').dataset.session));
 });
 // Un clic sur le fond referme le message
 $('mouseDialog').addEventListener('click', e => {

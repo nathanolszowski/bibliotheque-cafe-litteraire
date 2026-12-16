@@ -655,4 +655,3 @@ footer { margin-top: 2rem; text-align: center; font-size: 0.85rem; color: var(--
   background: var(--accent);
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
 }
-.dialog-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
