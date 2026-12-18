@@ -549,7 +549,7 @@ window.BOOK_META = {
   "La vie secrète des jeunes, tome 1 (BD)|Riad Sattouf": {"pages": 304, "year": 2025, "publisher": "Les Livres du futur", "isbn": "9782487948044", "comic": true},
   "Le polar BD de l'avent 2026 (BD)|Collectif": {"pages": 216, "year": 2026, "publisher": "Le Lombard", "isbn": "9782808217989", "comic": true},
   "La fille dans l'écran (BD)|Lou Lubie": {"pages": 185, "year": 2019, "publisher": "Marabout", "isbn": "9782501133043", "comic": true},
-  "Peter Pan : Londres (BD)|Régis Loisel": {"comic": true},
+  "Peter Pan : Londres (BD)|Régis Loisel": {"pages": 48, "year": 2012, "publisher": "Vents d'Ouest", "isbn": "9782749307015", "comic": true},
   "Terre ou Lune, tome 1 (BD)|Jade Khoo": {"pages": 296, "year": 2026, "publisher": "Morgen", "isbn": "9782387250087", "comic": true},
   "Moi ce que j'aime c'est les monstres (BD)|Emil Ferris": {"pages": 416, "year": 2018, "publisher": "Monsieur Toussaint Louverture", "isbn": "9791090724471", "comic": true},
   "Monet, en quête de lumière (BD)|Aurélie Castex": {"pages": 110, "year": 2026, "publisher": "Marabulles", "isbn": "9782501183352", "comic": true},
